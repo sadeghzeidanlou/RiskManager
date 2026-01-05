@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Position Size & Risk Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #020617;
+      padding: 24px;
+      border-radius: 12px;
+      width: 360px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 12px;
+      background: #020617;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Position Size Calculator</h1>
+
+    <label>Account Balance ($)</label>
+    <input type="number" id="balance" placeholder="e.g. 1000" />
+
+    <label>Risk per Trade (%)</label>
+    <input type="number" id="risk" placeholder="e.g. 1" />
+
+    <label>Entry Price</label>
+    <input type="number" id="entry" placeholder="e.g. 25000" />
+
+    <label>Trade Direction</label>
+    <select id="direction" style="width:100%;padding:8px;margin-top:6px;border-radius:6px;">
+      <option value="long">Long</option>
+      <option value="short">Short</option>
+    </select>
+
+    <label>Stop Loss Price</label>
+    <input type="number" id="stop" placeholder="e.g. 24500" />
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    function calculate() {
+      const balance = parseFloat(document.getElementById('balance').value);
+      const riskPercent = parseFloat(document.getElementById('risk').value);
+      const direction = document.getElementById('direction').value;
+      const entry = parseFloat(document.getElementById('entry').value);
+      const stop = parseFloat(document.getElementById('stop').value);
+
+      if (!balance || !riskPercent || !entry || !stop) {
+        document.getElementById('result').innerHTML = 'Please fill all fields correctly.';
+        return;
+      }
+
+      const riskAmount = balance * (riskPercent / 100);
+      let stopDistance;
+      if (direction === 'long') {
+        stopDistance = entry - stop;
+      } else {
+        stopDistance = stop - entry;
+      }
+
+      if (stopDistance <= 0) {
+        document.getElementById('result').innerHTML = 'Invalid stop loss for selected direction.';
+        return;
+      }
+
+      if (stopDistance === 0) {
+        document.getElementById('result').innerHTML = 'Entry and Stop Loss cannot be the same.';
+        return;
+      }
+
+      const positionSize = riskAmount / stopDistance;
+      const positionValue = positionSize * entry;
+
+      document.getElementById('result').innerHTML = `
+        <strong>Risk Amount:</strong> $${riskAmount.toFixed(2)}<br />
+        <strong>Position Size:</strong> ${positionSize.toFixed(4)} units<br />
+        <strong>Position Value:</strong> $${positionValue.toFixed(2)}
+      `;
+    }
+  </script>
+</body>
+</html>
